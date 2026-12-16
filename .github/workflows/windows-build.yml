@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: axolotl-windows-${{ github.ref }}
+  group: axolotl-windows-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
