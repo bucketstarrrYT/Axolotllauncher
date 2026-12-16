@@ -33,6 +33,9 @@ jobs:
         run: bun install --frozen-lockfile
       - name: TypeScript checks
         run: bun run typecheck
+      - name: Regenerate bundled media manifest
+        run: bun scripts/media.mjs gen
+
       - name: Frontend tests
         run: bun run test
       - name: Build frontend
