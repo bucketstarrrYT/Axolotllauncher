@@ -34,7 +34,7 @@ export function Titlebar() {
     <div className={'titlebar' + (IS_MAC ? ' mac' : '')}>
       <div className="tb-drag" data-tauri-drag-region="" style={{ flex: 1 }}></div>
       <div className="tb-center">
-        <img src="/axolotl-mark.svg" alt="" style={{ width: '22px', height: '22px', borderRadius: '6px' }} />
+        <img src="/axolotl-logo.webp" alt="" style={{ width: '32px', height: '32px', borderRadius: '7px', objectFit: 'contain' }} />
         <span className="tb-name">AXOLOTL LAUNCHER</span>
       </div>
       {IS_MAC ? null : (

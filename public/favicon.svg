@@ -1,9 +1,3 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="AxolotlLauncher">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#efabdf"/><stop offset="1" stop-color="#8c79f6"/></linearGradient><linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe3f7"/><stop offset="1" stop-color="#c9b0ff"/></linearGradient></defs>
-<rect x="3" y="3" width="90" height="90" rx="26" fill="#241832"/><circle cx="48" cy="47" r="34" fill="url(#bg)" opacity=".2"/>
-<path d="M25 39c-8-12-13-7-9 2 2 4 6 7 10 9M71 39c8-12 13-7 9 2-2 4-6 7-10 9" fill="none" stroke="#efa8e5" stroke-width="5" stroke-linecap="round"/>
-<path d="M35 26c-10-12-16-5-6 6M48 23c-4-15-12-12-9 3M61 26c10-12 16-5 6 6" fill="none" stroke="#efa8e5" stroke-width="5" stroke-linecap="round"/>
-<path d="M24 49c0-14 10-24 24-24s24 10 24 24-10 24-24 24S24 63 24 49Z" fill="url(#body)"/>
-<circle cx="39" cy="48" r="3.3" fill="#39264b"/><circle cx="57" cy="48" r="3.3" fill="#39264b"/><path d="M43 58q5 5 10 0" fill="none" stroke="#9f6aa8" stroke-width="2.8" stroke-linecap="round"/>
-<path d="M30 66c-5 7-9 8-13 7M66 66c5 7 9 8 13 7" fill="none" stroke="#c5a6fb" stroke-width="4" stroke-linecap="round"/><path d="M39 78h18" stroke="#efa8e5" stroke-width="4" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <image href="/axolotl-logo.webp" width="512" height="512" preserveAspectRatio="xMidYMid meet"/>
 </svg>
