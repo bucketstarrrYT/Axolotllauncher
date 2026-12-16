@@ -7,7 +7,7 @@ OUT = ROOT / "src-tauri" / "icons"
 OUT.mkdir(parents=True, exist_ok=True)
 
 if not SOURCE.is_file():
-    raise SystemExit(f"Missing AxolotlLauncher logo: {SOURCE}")
+    raise SystemExit(f"Missing AxolotlLauncher logo: {SOURCE}. Run scripts/materialize-axolotl-logo.py first.")
 
 with Image.open(SOURCE) as source:
     logo = source.convert("RGBA")
@@ -24,4 +24,4 @@ logo.save(
     format="ICO",
     sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)],
 )
-print("Generated Windows icons from public/axolotl-logo.webp")
+print("Generated Windows icons from the cleaned AxolotlLauncher brand logo")

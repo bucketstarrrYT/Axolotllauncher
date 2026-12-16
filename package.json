@@ -5,9 +5,9 @@
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build:web": "tsc && vite build && bun scripts/check-frontend-gate.mjs && bun scripts/check-startup-budget.mjs",
-    "build:web:release": "vite build && bun scripts/check-frontend-gate.mjs && bun scripts/check-startup-budget.mjs",
+    "dev": "python scripts/materialize-axolotl-logo.py && vite",
+    "build:web": "python scripts/materialize-axolotl-logo.py && tsc && vite build && bun scripts/check-frontend-gate.mjs && bun scripts/check-startup-budget.mjs",
+    "build:web:release": "python scripts/materialize-axolotl-logo.py && vite build && bun scripts/check-frontend-gate.mjs && bun scripts/check-startup-budget.mjs",
     "check:budget": "bun scripts/check-startup-budget.mjs",
     "typecheck": "tsc",
     "test": "bun scripts/test.mjs",
@@ -19,7 +19,7 @@
     "build:fast:bundle": "bun scripts/build.mjs fast-bundle",
     "build:timings": "bun scripts/build.mjs fast --timings",
     "build:why": "bun scripts/build.mjs fast --why",
-    "build:windows": "python scripts/generate-axolotl-icons.py && tauri build --bundles nsis"
+    "build:windows": "python scripts/materialize-axolotl-logo.py && python scripts/generate-axolotl-icons.py && tauri build --bundles nsis"
   },
   "overrides": {
     "postcss": "^8.5.25",
