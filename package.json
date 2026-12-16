@@ -1,7 +1,7 @@
 {
-  "name": "millida-launcher",
+  "name": "axolotl-launcher",
   "private": true,
-  "version": "2.21.0",
+  "version": "0.1.0",
   "license": "GPL-3.0-only",
   "type": "module",
   "scripts": {
@@ -18,7 +18,8 @@
     "build:fast": "bun scripts/build.mjs fast",
     "build:fast:bundle": "bun scripts/build.mjs fast-bundle",
     "build:timings": "bun scripts/build.mjs fast --timings",
-    "build:why": "bun scripts/build.mjs fast --why"
+    "build:why": "bun scripts/build.mjs fast --why",
+    "build:windows": "python scripts/generate-axolotl-icons.py && tauri build --bundles nsis"
   },
   "overrides": {
     "postcss": "^8.5.25",
