@@ -54,6 +54,7 @@ const MAIN_THREAD_STACK: usize = 8 * 1024 * 1024;
 
 fn main() {
     println!("cargo:rerun-if-env-changed=AXOLOTL_MS_CLIENT_ID");
+    println!("cargo:rerun-if-env-changed=AXOLOTL_DISCORD_APP_ID");
     // media.rs reads it with option_env!: a release build with MEDIA_REMOTE=1 must not reuse an object built without it.
     println!("cargo:rerun-if-env-changed=MEDIA_REMOTE");
     println!("cargo:rerun-if-changed=src/lib.rs");
