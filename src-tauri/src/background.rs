@@ -54,8 +54,8 @@ const SAMPLE_EVERY: Duration = Duration::from_secs(30 * 60);
 /// WebView2 processes take a moment to exit after the window is gone.
 const SAMPLE_AFTER_UNLOAD: Duration = Duration::from_secs(20);
 const SAMPLE_AFTER_OPEN: Duration = Duration::from_secs(15);
-const UPDATE_FIRST: Duration = Duration::from_secs(10 * 60);
-const UPDATE_EVERY: Duration = Duration::from_secs(6 * 60 * 60);
+const UPDATE_FIRST: Duration = Duration::from_secs(365 * 24 * 60 * 60);
+const UPDATE_EVERY: Duration = Duration::from_secs(365 * 24 * 60 * 60);
 /// Local only: how often a parked window looks whether the core's installs are done.
 const JOBS_POLL: Duration = Duration::from_secs(5);
 /// The page gets its listeners up a moment after it reports ready.
@@ -968,6 +968,9 @@ fn update_check_event(ms: u64, result: &Result<Option<crate::engine::FallbackUpd
 static UPDATE_CHECK_FAILING: AtomicBool = AtomicBool::new(false);
 
 async fn check_update(app: &AppHandle) {
+    // No automatic background network checks or silent self-updates in this fork.
+    return;
+    #[allow(unreachable_code)]
     if crate::engine::is_flatpak() {
         return;
     }
