@@ -329,6 +329,8 @@ fn avoid_host_gtk_modules_on_appimage() {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // Persist the privacy baseline before any background task or native reporter can start.
+    let _ = engine::set_game_telemetry_enabled(false);
     // `millida-launcher --version`: answers and exits before any window or webview. Release CI runs it on
     // the binary unpacked from every Linux package, so a package whose binary the loader cannot even map
     // (2.2.0–2.7.0: zeros behind a valid ELF header, SIGSEGV in ld.so) fails the build instead of shipping.
@@ -337,7 +339,7 @@ pub fn run() {
         return;
     }
     if engine::uninstall_report_requested() {
-        engine::report_uninstall();
+        // Uninstall is local-only in AxolotlLauncher; never phone home.
         return;
     }
     // A copy started by a patch update waits for the old launcher to end, so the single-instance guard below does not
@@ -372,8 +374,6 @@ pub fn run() {
         }))
         .plugin(navguard::init())
         .plugin(tauri_plugin_deep_link::init())
-        // Tauri auto-update plugin. The address and the public signing key are in tauri.conf.json. Our own signature check code is in engine/core/selfupdate.rs.
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_clipboard_manager::init())
         // Only one global hotkey is registered: the clip hotkey, see engine/rewind.
@@ -887,9 +887,6 @@ mod tests {
         "core:window:allow-start-dragging",
         // Interface size in Settings: zooming the webview reflows the layout, CSS zoom on the root did not.
         "core:webview:allow-set-webview-zoom",
-        "updater:allow-check",
-        "updater:allow-download",
-        "updater:allow-install",
         "deep-link:allow-get-current",
         "clipboard-manager:allow-write-text",
         "process:allow-restart",
