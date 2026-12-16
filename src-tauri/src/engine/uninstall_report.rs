@@ -55,17 +55,7 @@ fn stored_install_id(file: &Path) -> Option<String> {
 /// Best effort by design: the uninstall goes on whether the report lands or not,
 /// and there is no window left to show a failure in.
 pub fn report_uninstall() {
-    if !super::game_telemetry_enabled() {
-        return;
-    }
-    let Some(install_id) = stored_install_id(&install_id_file()) else { return };
-    let body = serde_json::json!({ "installId": install_id });
-    tauri::async_runtime::block_on(async move {
-        let sent = super::client().post(UNINSTALL_URL).timeout(REPORT_BUDGET).json(&body).send().await;
-        if let Err(e) = sent {
-            eprintln!("uninstall report not sent: {}", super::net_err(&e));
-        }
-    });
+    // AxolotlLauncher does not report uninstall events or install identifiers.
 }
 
 #[cfg(test)]
