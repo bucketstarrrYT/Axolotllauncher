@@ -421,14 +421,11 @@ pub fn run() {
             // A second start while WebView2 was coming up asked for the window before Tauri listed it (background.rs).
             background::first_window_ready(app.handle());
             // An update that was downloaded and checked earlier goes in now, before the window is shown (update_start.rs).
-            update_start::run(app.handle(), shown_after_update);
             engine::arm_selfheal(app.handle());
             engine::arm_mod_prefetch();
             engine::arm_dialogs(app.handle());
-            engine::start_api_route();
             engine::start_captcha_solver(app.handle());
             background::mark_started();
-            realtime_core::start();
             if let Some(w) = app.get_webview_window("main") {
                 attach_main(app.handle(), &w);
             }
