@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Millida Launcher",
-  "version": "2.21.0",
-  "identifier": "net.millida.launcher",
+  "productName": "AxolotlLauncher",
+  "version": "0.1.0",
+  "identifier": "com.bucketstar.axolotllauncher",
   "build": {
     "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:5173",
@@ -14,14 +14,14 @@
     "withGlobalTauri": false,
     "windows": [
       {
-        "title": "Millida Launcher",
+        "title": "AxolotlLauncher",
         "width": 1200,
         "height": 760,
         "minWidth": 980,
         "minHeight": 640,
         "decorations": false,
         "transparent": false,
-        "backgroundColor": "#16171800",
+        "backgroundColor": "#15101F",
         "center": true,
         "acceptFirstMouse": true
       }
@@ -67,11 +67,17 @@
           "http://ipc.localhost",
           "asset:",
           "http://asset.localhost",
-          "https://api.millida.net",
-          "wss://api.millida.net",
           "https://api.modrinth.com",
           "https://cdn.modrinth.com",
-          "https://millida.net"
+          "https://login.microsoftonline.com",
+          "https://user.auth.xboxlive.com",
+          "https://xsts.auth.xboxlive.com",
+          "https://api.minecraftservices.com",
+          "https://cdn-raw.modrinth.com",
+          "https://piston-meta.mojang.com",
+          "https://launchermeta.mojang.com",
+          "https://piston-data.mojang.com",
+          "https://resources.download.minecraft.net"
         ],
         "worker-src": [
           "'self'",
@@ -148,11 +154,17 @@
           "ws://localhost:5173",
           "http://127.0.0.1:5173",
           "http://localhost:5173",
-          "https://api.millida.net",
-          "wss://api.millida.net",
           "https://api.modrinth.com",
           "https://cdn.modrinth.com",
-          "https://millida.net"
+          "https://login.microsoftonline.com",
+          "https://user.auth.xboxlive.com",
+          "https://xsts.auth.xboxlive.com",
+          "https://api.minecraftservices.com",
+          "https://cdn-raw.modrinth.com",
+          "https://piston-meta.mojang.com",
+          "https://launchermeta.mojang.com",
+          "https://piston-data.mojang.com",
+          "https://resources.download.minecraft.net"
         ],
         "worker-src": [
           "'self'",
@@ -178,19 +190,14 @@
   "bundle": {
     "active": true,
     "targets": [
-      "nsis",
-      "app",
-      "dmg",
-      "deb",
-      "rpm",
-      "appimage"
+      "nsis"
     ],
-    "publisher": "Millida",
-    "homepage": "https://millida.net/launcher",
-    "copyright": "© 2026 Millida (Roman Babaskin)",
+    "publisher": "BucketStar",
+    "homepage": "https://github.com/bucketstarrrYT/Axolotllauncher",
+    "copyright": "© 2026 BucketStar",
     "category": "Game",
-    "shortDescription": "Лаунчер Minecraft",
-    "longDescription": "Лаунчер Minecraft от Millida: версии от Mojang, загрузчики Fabric, Quilt, Forge и NeoForge, моды и модпаки с Modrinth и CurseForge.",
+    "shortDescription": "AxolotlLauncher Minecraft Launcher",
+    "longDescription": "AxolotlLauncher — a Minecraft launcher with independent pink and purple branding.",
     "icon": [
       "icons/icon.icns",
       "icons/icon.ico",
@@ -220,16 +227,19 @@
     },
     "windows": {
       "digestAlgorithm": "sha256",
-      "timestampUrl": "http://timestamp.digicert.com",
-      "allowDowngrades": true,
+      "timestampUrl": "https://timestamp.digicert.com",
+      "allowDowngrades": false,
       "webviewInstallMode": {
-        "type": "skip"
+        "type": "downloadBootstrapper"
       },
       "nsis": {
         "installerIcon": "icons/icon.ico",
         "installMode": "currentUser",
         "installerHooks": "installer-hooks.nsh",
-        "languages": ["Russian", "English"]
+        "languages": [
+          "Russian",
+          "English"
+        ]
       }
     },
     "createUpdaterArtifacts": false
@@ -238,19 +248,8 @@
     "deep-link": {
       "desktop": {
         "schemes": [
-          "millida"
+          "axolotl"
         ]
-      }
-    },
-    "updater": {
-      "endpoints": [
-        "https://launcher-storage.millida.net/v2/gh/latest.json?v={{current_version}}",
-        "https://launcher-storage.millida.net/v2/latest.json?v={{current_version}}",
-        "https://github.com/millida/launcher/releases/latest/download/latest.json"
-      ],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDI5MzUwRDVGRUE4NUI5NzcKUldSM3VZWHFYdzAxS1VyamhaeUdwQkRTNzZwN3U2WXRjaDFpWDZ6b3FvLzN0bkFvY3JwWEFQeCsK",
-      "windows": {
-        "installMode": "passive"
       }
     }
   }
