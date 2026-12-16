@@ -26,11 +26,10 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 // Public application id from the Discord Developer Portal. Discord needs it to show the name and pictures. It is not a secret.
-const DEFAULT_APP_ID: &str = "1530764069965922354";
+const DEFAULT_APP_ID: &str = "";
 const RETRY_AFTER: Duration = Duration::from_secs(30);
-const SITE_URL: &str = "https://millida.net/launcher";
-const DISCORD_URL: &str = "https://discord.gg/mcru";
-const PROFILE_BASE: &str = "https://millida.net/u/";
+const SITE_URL: &str = "https://github.com/bucketstarrrYT/Axolotllauncher";
+const PROFILE_BASE: &str = "";
 
 /// Longest a caller waits for the socket before it is told what is known so
 /// far. The frontend gives presence two seconds before it beats without the
@@ -46,6 +45,7 @@ const OP_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_RESPAWNS: u64 = 3;
 
 fn profile_url(slug: &str) -> Option<String> {
+    if PROFILE_BASE.is_empty() { return None; }
     let ok = (1..=48).contains(&slug.len())
         && slug
             .chars()
@@ -58,7 +58,7 @@ fn profile_url(slug: &str) -> Option<String> {
 }
 
 fn app_id() -> String {
-    std::env::var("MILLIDA_DISCORD_APP_ID").unwrap_or_else(|_| DEFAULT_APP_ID.to_string())
+    std::env::var("AXOLOTL_DISCORD_APP_ID").unwrap_or_else(|_| DEFAULT_APP_ID.to_string())
 }
 
 static TX: Mutex<Option<Sender<Job>>> = Mutex::new(None);
@@ -239,7 +239,7 @@ fn worker(generation: u64, rx: Receiver<Job>) {
                 let slug = lock(&LAST_SLUG).clone();
                 let presence = Presence {
                     details: "In launcher".into(),
-                    state: "Millida Launcher".into(),
+                    state: "AxolotlLauncher".into(),
                     profile_slug: slug,
                     ..Presence::default()
                 };
@@ -327,7 +327,7 @@ fn handshake(c: &mut DiscordIpcClient, id: &str) -> Result<String, Box<dyn std::
     Ok(val["data"]["user"]["id"].as_str().unwrap_or_default().to_string())
 }
 
-const JOIN_PREFIX: &str = "https://millida.net/join?";
+const JOIN_PREFIX: &str = "";
 
 /// `large_image` may be an https URL: Discord proxies external images itself.
 /// `join_url` replaces the download button while the player is on a server; it is
@@ -352,28 +352,25 @@ fn apply(client: &mut Option<DiscordIpcClient>, since: &mut Option<i64>, p: &Pre
     }
 
     let big = if p.large_image.starts_with("https://") { p.large_image.as_str() } else { "logo" };
-    let big_text = if p.large_text.is_empty() { "Millida Launcher" } else { p.large_text.as_str() };
-    let join_ok = p.playing && p.join_url.starts_with(JOIN_PREFIX) && p.join_url.len() <= 512;
+    let big_text = if p.large_text.is_empty() { "AxolotlLauncher" } else { p.large_text.as_str() };
+    let join_ok = !JOIN_PREFIX.is_empty() && p.playing && p.join_url.starts_with(JOIN_PREFIX) && p.join_url.len() <= 512;
     let profile = profile_url(&p.profile_slug);
     // Presence is read by people of every language, so it stays English whatever the launcher's UI language.
     let join_label = "Join server";
     let download_label = "Download launcher";
-    let profile_label = "Millida profile";
+    let profile_label = "Axolotl profile";
     let small_text = if p.playing { "In game" } else { "In launcher" };
-    let buttons = if join_ok {
+    let mut buttons = if join_ok {
         vec![
             activity::Button::new(join_label, p.join_url.as_str()),
             activity::Button::new(download_label, SITE_URL),
         ]
     } else {
-        vec![
-            activity::Button::new(download_label, SITE_URL),
-            match profile.as_deref() {
-                Some(url) => activity::Button::new(profile_label, url),
-                None => activity::Button::new("Discord Millida", DISCORD_URL),
-            },
-        ]
+        vec![activity::Button::new(download_label, SITE_URL)]
     };
+    if let Some(url) = profile.as_deref() {
+        buttons.push(activity::Button::new(profile_label, url));
+    }
     let mut act = activity::Activity::new()
         .activity_type(ActivityType::Playing)
         .details(&p.details)
@@ -421,11 +418,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn profile_button_points_only_at_our_profile_page() {
+    fn profile_button_stays_disabled_until_axolotl_has_a_profile_service() {
         let cases: [(&str, Option<&str>); 7] = [
-            ("steve", Some("https://millida.net/u/steve")),
-            ("Steve", Some("https://millida.net/u/steve")),
-            ("some_nick-2", Some("https://millida.net/u/some_nick-2")),
+            ("steve", None),
+            ("Steve", None),
+            ("some_nick-2", None),
             ("", None),
             ("../admin", None),
             ("a b", None),
