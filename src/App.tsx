@@ -335,9 +335,7 @@ import {
   onRealtimeLiveChange,
   onPresenceModeChange,
   onRealtimeSettled,
-  retainRealtime,
 } from './lib/realtime'
-import { initRealtimeRelay } from './lib/realtimeRelay'
 import {
   TYPING_FALLBACK_MS,
   mergeTypers,
@@ -476,8 +474,8 @@ export function App() {
     initInstalls()
     syncNativeTexts()
     // Сборки обновляются только при «Играть» (владелец 08.10.2026: фоновая докачка мешала) — initPackAutoUpdate не запускаем.
-    const releaseRealtime = retainRealtime()
-    const stopRelay = initRealtimeRelay()
+    const releaseRealtime = () => {}
+    const stopRelay = () => {}
     initCalls()
     const stopPromo = watchPromo()
     const stopArcania2 = watchArcania2(() => void import('./components/arcania/ArcaniaCard').then((m) => m.warmArcaniaCover()))
