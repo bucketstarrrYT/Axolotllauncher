@@ -35,6 +35,7 @@ import './styles/pixel/premium-theme.css'
 import './styles/classic.css'
 // Последним: лёгкий режим и «меньше движения» бьют остальные правила (lib/liteMode.ts).
 import './styles/13-lite.css'
+import './styles/14-axolotl.css'
 import { openExt } from './lib/api'
 import { initRenderGate } from './lib/renderGate'
 import { initLiteMode } from './lib/liteMode'
