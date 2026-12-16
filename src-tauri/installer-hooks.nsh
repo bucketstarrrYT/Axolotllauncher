@@ -1,29 +1,29 @@
 !include LogicLib.nsh
 
 !ifdef MAINBINARYNAME
-  !define MILLIDA_MAIN_EXE "${MAINBINARYNAME}.exe"
+  !define AXOLOTL_MAIN_EXE "${MAINBINARYNAME}.exe"
 !else
-  !define MILLIDA_MAIN_EXE "millida-launcher.exe"
+  !define AXOLOTL_MAIN_EXE "axolotl-launcher.exe"
 !endif
 
-!define MILLIDA_ASIDE ".millida-old"
-!define MILLIDA_STAGED ".millida-setup"
+!define AXOLOTL_ASIDE ".axolotl-old"
+!define AXOLOTL_STAGED ".axolotl-setup"
 
-Var MillidaAttempt
-Var MillidaProbe
-Var MillidaAside
-Var MillidaExitCode
-Var MillidaGameRoot
-Var MillidaIndex
-Var MillidaName
-Var MillidaPrefix
-Var MillidaLen
-Var MillidaWipe
-Var MillidaFind
-Var MillidaEntry
-Var MillidaWv2
-Var MillidaWv2Find
-Var MillidaWv2Entry
+Var AxolotlAttempt
+Var AxolotlProbe
+Var AxolotlAside
+Var AxolotlExitCode
+Var AxolotlGameRoot
+Var AxolotlIndex
+Var AxolotlName
+Var AxolotlPrefix
+Var AxolotlLen
+Var AxolotlWipe
+Var AxolotlFind
+Var AxolotlEntry
+Var AxolotlWv2
+Var AxolotlWv2Find
+Var AxolotlWv2Entry
 
 ; NSIS aborts the install with "Error opening file for writing" whenever the
 ; target is still held: the app running from the tray, an elevated instance the
@@ -33,52 +33,52 @@ Var MillidaWv2Entry
 ; the app asked to quit, then forced, and as a last resort the locked file is
 ; renamed aside — Windows allows renaming a running image — and removed on the
 ; next reboot. The installer writes a fresh binary either way.
-!macro MillidaFreeFile _file
+!macro AxolotlFreeFile _file
   ${If} ${FileExists} "${_file}"
     SetFileAttributes "${_file}" NORMAL
-    StrCpy $MillidaAttempt 0
+    StrCpy $AxolotlAttempt 0
     ${Do}
       ClearErrors
-      FileOpen $MillidaProbe "${_file}" a
+      FileOpen $AxolotlProbe "${_file}" a
       ${IfNot} ${Errors}
-        FileClose $MillidaProbe
+        FileClose $AxolotlProbe
         ${Break}
       ${EndIf}
-      ${If} $MillidaAttempt == 0
-        nsExec::Exec 'taskkill /IM "${MILLIDA_MAIN_EXE}"'
-        Pop $MillidaExitCode
-      ${ElseIf} $MillidaAttempt == 2
-        nsExec::Exec 'taskkill /F /IM "${MILLIDA_MAIN_EXE}"'
-        Pop $MillidaExitCode
-      ${ElseIf} $MillidaAttempt == 4
-        StrCpy $MillidaAside "${_file}${MILLIDA_ASIDE}"
-        Delete "$MillidaAside"
+      ${If} $AxolotlAttempt == 0
+        nsExec::Exec 'taskkill /IM "${AXOLOTL_MAIN_EXE}"'
+        Pop $AxolotlExitCode
+      ${ElseIf} $AxolotlAttempt == 2
+        nsExec::Exec 'taskkill /F /IM "${AXOLOTL_MAIN_EXE}"'
+        Pop $AxolotlExitCode
+      ${ElseIf} $AxolotlAttempt == 4
+        StrCpy $AxolotlAside "${_file}${AXOLOTL_ASIDE}"
+        Delete "$AxolotlAside"
         ClearErrors
-        Rename "${_file}" "$MillidaAside"
+        Rename "${_file}" "$AxolotlAside"
         ${IfNot} ${Errors}
-          Delete /REBOOTOK "$MillidaAside"
+          Delete /REBOOTOK "$AxolotlAside"
           ${Break}
         ${EndIf}
-      ${ElseIf} $MillidaAttempt == 5
-        StrCpy $MillidaAside "${_file}${MILLIDA_ASIDE}2"
-        Delete "$MillidaAside"
+      ${ElseIf} $AxolotlAttempt == 5
+        StrCpy $AxolotlAside "${_file}${AXOLOTL_ASIDE}2"
+        Delete "$AxolotlAside"
         ClearErrors
-        Rename "${_file}" "$MillidaAside"
+        Rename "${_file}" "$AxolotlAside"
         ${IfNot} ${Errors}
-          Delete /REBOOTOK "$MillidaAside"
+          Delete /REBOOTOK "$AxolotlAside"
         ${EndIf}
         ${Break}
       ${EndIf}
       Sleep 600
-      IntOp $MillidaAttempt $MillidaAttempt + 1
+      IntOp $AxolotlAttempt $AxolotlAttempt + 1
     ${Loop}
   ${EndIf}
 !macroend
 
-!macro MillidaFreeInstallDir
-  !insertmacro MillidaFreeFile "$INSTDIR\${MILLIDA_MAIN_EXE}"
-  !insertmacro MillidaFreeFile "$INSTDIR\WebView2Loader.dll"
-  !insertmacro MillidaFreeFile "$INSTDIR\uninstall.exe"
+!macro AxolotlFreeInstallDir
+  !insertmacro AxolotlFreeFile "$INSTDIR\${AXOLOTL_MAIN_EXE}"
+  !insertmacro AxolotlFreeFile "$INSTDIR\WebView2Loader.dll"
+  !insertmacro AxolotlFreeFile "$INSTDIR\uninstall.exe"
 !macroend
 
 ; WebView2 Runtime. Tauri's own section (webviewInstallMode) looked at one registry
@@ -89,79 +89,79 @@ Var MillidaWv2Entry
 ; done here: any registration naming a real version counts, files on disk save a
 ; failed repair from a false alarm, and a failure never stops the install. A
 ; launcher that then cannot open its window says so itself (engine/core/crash.rs).
-!define MILLIDA_WV2_GUID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
-!define MILLIDA_WV2_CLIENT "Microsoft\EdgeUpdate\Clients\${MILLIDA_WV2_GUID}"
-!define MILLIDA_WV2_URL "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
-!define MILLIDA_WV2_PAGE "https://developer.microsoft.com/microsoft-edge/webview2/"
+!define AXOLOTL_WV2_GUID "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
+!define AXOLOTL_WV2_CLIENT "Microsoft\EdgeUpdate\Clients\${AXOLOTL_WV2_GUID}"
+!define AXOLOTL_WV2_URL "https://go.microsoft.com/fwlink/p/?LinkId=2124703"
+!define AXOLOTL_WV2_PAGE "https://developer.microsoft.com/microsoft-edge/webview2/"
 
 ; A version in the registration; «0.0.0.0» is what Microsoft writes for «not installed».
-!macro MillidaWv2Version _root _key
-  ${If} $MillidaWv2 == ""
-  ${OrIf} $MillidaWv2 == "0.0.0.0"
-    ReadRegStr $MillidaWv2 ${_root} "${_key}" "pv"
+!macro AxolotlWv2Version _root _key
+  ${If} $AxolotlWv2 == ""
+  ${OrIf} $AxolotlWv2 == "0.0.0.0"
+    ReadRegStr $AxolotlWv2 ${_root} "${_key}" "pv"
   ${EndIf}
 !macroend
 
-; $MillidaWv2Entry = "1" when msedgewebview2.exe is in a version folder under _dir.
-!macro MillidaWv2Files _dir
-  ${If} $MillidaWv2Entry != "1"
+; $AxolotlWv2Entry = "1" when msedgewebview2.exe is in a version folder under _dir.
+!macro AxolotlWv2Files _dir
+  ${If} $AxolotlWv2Entry != "1"
     ClearErrors
-    FindFirst $MillidaWv2Find $MillidaWv2 "${_dir}\*"
+    FindFirst $AxolotlWv2Find $AxolotlWv2 "${_dir}\*"
     ${DoUntil} ${Errors}
-      ${If} $MillidaWv2 != "."
-      ${AndIf} $MillidaWv2 != ".."
-      ${AndIf} ${FileExists} "${_dir}\$MillidaWv2\msedgewebview2.exe"
-        StrCpy $MillidaWv2Entry "1"
+      ${If} $AxolotlWv2 != "."
+      ${AndIf} $AxolotlWv2 != ".."
+      ${AndIf} ${FileExists} "${_dir}\$AxolotlWv2\msedgewebview2.exe"
+        StrCpy $AxolotlWv2Entry "1"
         ${Break}
       ${EndIf}
       ClearErrors
-      FindNext $MillidaWv2Find $MillidaWv2
+      FindNext $AxolotlWv2Find $AxolotlWv2
     ${Loop}
-    FindClose $MillidaWv2Find
+    FindClose $AxolotlWv2Find
   ${EndIf}
 !macroend
 
-!macro MillidaEnsureWebView2
+!macro AxolotlEnsureWebView2
   ${If} $UpdateMode <> 1
-    StrCpy $MillidaWv2 ""
-    !insertmacro MillidaWv2Version HKLM "SOFTWARE\WOW6432Node\${MILLIDA_WV2_CLIENT}"
-    !insertmacro MillidaWv2Version HKLM "SOFTWARE\${MILLIDA_WV2_CLIENT}"
-    !insertmacro MillidaWv2Version HKCU "SOFTWARE\${MILLIDA_WV2_CLIENT}"
-    ${If} $MillidaWv2 == ""
-    ${OrIf} $MillidaWv2 == "0.0.0.0"
+    StrCpy $AxolotlWv2 ""
+    !insertmacro AxolotlWv2Version HKLM "SOFTWARE\WOW6432Node\${AXOLOTL_WV2_CLIENT}"
+    !insertmacro AxolotlWv2Version HKLM "SOFTWARE\${AXOLOTL_WV2_CLIENT}"
+    !insertmacro AxolotlWv2Version HKCU "SOFTWARE\${AXOLOTL_WV2_CLIENT}"
+    ${If} $AxolotlWv2 == ""
+    ${OrIf} $AxolotlWv2 == "0.0.0.0"
       DetailPrint "WebView2 Runtime is not registered, installing it"
       InitPluginsDir
       Delete "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe"
       ; urlmon speaks HTTPS and follows the system proxy; NSISdl is the fallback.
-      System::Call 'urlmon::URLDownloadToFileW(p 0, w "${MILLIDA_WV2_URL}", w "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe", i 0, p 0) i .s'
-      Pop $MillidaExitCode
+      System::Call 'urlmon::URLDownloadToFileW(p 0, w "${AXOLOTL_WV2_URL}", w "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe", i 0, p 0) i .s'
+      Pop $AxolotlExitCode
       ${IfNot} ${FileExists} "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe"
-        NSISdl::download "${MILLIDA_WV2_URL}" "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe"
-        Pop $MillidaExitCode
+        NSISdl::download "${AXOLOTL_WV2_URL}" "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe"
+        Pop $AxolotlExitCode
       ${EndIf}
-      StrCpy $MillidaExitCode "1"
+      StrCpy $AxolotlExitCode "1"
       ${If} ${FileExists} "$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe"
-        ExecWait '"$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe" /silent /install' $MillidaExitCode
+        ExecWait '"$PLUGINSDIR\MicrosoftEdgeWebview2Setup.exe" /silent /install' $AxolotlExitCode
       ${EndIf}
-      ${If} $MillidaExitCode = 0
+      ${If} $AxolotlExitCode = 0
         DetailPrint "WebView2 Runtime installed"
       ${Else}
-        DetailPrint "WebView2 Runtime was not installed (code $MillidaExitCode), the launcher install goes on"
-        StrCpy $MillidaWv2Entry ""
-        !insertmacro MillidaWv2Files "$PROGRAMFILES32\Microsoft\EdgeWebView\Application"
-        !insertmacro MillidaWv2Files "$PROGRAMFILES64\Microsoft\EdgeWebView\Application"
-        !insertmacro MillidaWv2Files "$LOCALAPPDATA\Microsoft\EdgeWebView\Application"
+        DetailPrint "WebView2 Runtime was not installed (code $AxolotlExitCode), the launcher install goes on"
+        StrCpy $AxolotlWv2Entry ""
+        !insertmacro AxolotlWv2Files "$PROGRAMFILES32\Microsoft\EdgeWebView\Application"
+        !insertmacro AxolotlWv2Files "$PROGRAMFILES64\Microsoft\EdgeWebView\Application"
+        !insertmacro AxolotlWv2Files "$LOCALAPPDATA\Microsoft\EdgeWebView\Application"
         ; The runtime is on disk: the repair failed, the launcher will most likely open anyway.
-        ${If} $MillidaWv2Entry != "1"
+        ${If} $AxolotlWv2Entry != "1"
         ${AndIfNot} ${Silent}
         ${AndIf} $PassiveMode <> 1
           ${If} $LANGUAGE = 1049
-            MessageBox MB_YESNO|MB_ICONEXCLAMATION "Не удалось установить компонент Microsoft WebView2 — без него окно лаунчера не откроется. Установка лаунчера продолжится.$\n$\nОткрыть страницу WebView2, чтобы поставить его вручную?" IDNO millida_wv2_done
+            MessageBox MB_YESNO|MB_ICONEXCLAMATION "Не удалось установить компонент Microsoft WebView2 — без него окно лаунчера не откроется. Установка лаунчера продолжится.$\n$\nОткрыть страницу WebView2, чтобы поставить его вручную?" IDNO axolotl_wv2_done
           ${Else}
-            MessageBox MB_YESNO|MB_ICONEXCLAMATION "Microsoft WebView2 could not be installed, and the launcher window will not open without it. The launcher install goes on.$\n$\nOpen the WebView2 page to install it by hand?" IDNO millida_wv2_done
+            MessageBox MB_YESNO|MB_ICONEXCLAMATION "Microsoft WebView2 could not be installed, and the launcher window will not open without it. The launcher install goes on.$\n$\nOpen the WebView2 page to install it by hand?" IDNO axolotl_wv2_done
           ${EndIf}
-          ExecShell "open" "${MILLIDA_WV2_PAGE}"
-          millida_wv2_done:
+          ExecShell "open" "${AXOLOTL_WV2_PAGE}"
+          axolotl_wv2_done:
         ${EndIf}
       ${EndIf}
     ${EndIf}
@@ -176,24 +176,24 @@ Var MillidaWv2Entry
 ; reports of 10.10-24.11.2026). So the new exe is written under another name while the
 ; old one stays whole, is flushed to disk, and takes the name in one rename. The same
 ; source named twice costs no size: NSIS stores equal data once.
-!macro MillidaStageMainExe
+!macro AxolotlStageMainExe
   !ifdef MAINBINARYSRCPATH
     SetOverwrite try
     ClearErrors
-    File "/oname=${MILLIDA_MAIN_EXE}${MILLIDA_STAGED}" "${MAINBINARYSRCPATH}"
+    File "/oname=${AXOLOTL_MAIN_EXE}${AXOLOTL_STAGED}" "${MAINBINARYSRCPATH}"
     ${If} ${Errors}
       ; Another installer holds the file. The installed launcher works: an update leaves it alone.
       ${If} $UpdateMode = 1
-      ${AndIf} ${FileExists} "$INSTDIR\${MILLIDA_MAIN_EXE}"
+      ${AndIf} ${FileExists} "$INSTDIR\${AXOLOTL_MAIN_EXE}"
         SetErrorLevel 2
         Quit
       ${EndIf}
     ${Else}
-      System::Call 'kernel32::CreateFileW(w "$INSTDIR\${MILLIDA_MAIN_EXE}${MILLIDA_STAGED}", i 0x40000000, i 7, p 0, i 3, i 0x80, p 0) p .s'
-      Pop $MillidaProbe
-      ${If} $MillidaProbe <> -1
-        System::Call 'kernel32::FlushFileBuffers(p $MillidaProbe)'
-        System::Call 'kernel32::CloseHandle(p $MillidaProbe)'
+      System::Call 'kernel32::CreateFileW(w "$INSTDIR\${AXOLOTL_MAIN_EXE}${AXOLOTL_STAGED}", i 0x40000000, i 7, p 0, i 3, i 0x80, p 0) p .s'
+      Pop $AxolotlProbe
+      ${If} $AxolotlProbe <> -1
+        System::Call 'kernel32::FlushFileBuffers(p $AxolotlProbe)'
+        System::Call 'kernel32::CloseHandle(p $AxolotlProbe)'
       ${EndIf}
     ${EndIf}
   !endif
@@ -203,18 +203,18 @@ Var MillidaWv2Entry
 ; the fresh file, hence the retries. The file keeps the time stamp of the packed exe, so
 ; «ifdiff» makes Tauri's own File skip it; if the rename never worked, the stamps differ
 ; and File writes the exe the old way.
-!macro MillidaPlaceMainExe
+!macro AxolotlPlaceMainExe
   !ifdef MAINBINARYSRCPATH
-    ${If} ${FileExists} "$INSTDIR\${MILLIDA_MAIN_EXE}${MILLIDA_STAGED}"
-      StrCpy $MillidaAttempt 0
+    ${If} ${FileExists} "$INSTDIR\${AXOLOTL_MAIN_EXE}${AXOLOTL_STAGED}"
+      StrCpy $AxolotlAttempt 0
       ${Do}
-        System::Call 'kernel32::MoveFileExW(w "$INSTDIR\${MILLIDA_MAIN_EXE}${MILLIDA_STAGED}", w "$INSTDIR\${MILLIDA_MAIN_EXE}", i 9) i .s'
-        Pop $MillidaExitCode
-        ${If} $MillidaExitCode <> 0
+        System::Call 'kernel32::MoveFileExW(w "$INSTDIR\${AXOLOTL_MAIN_EXE}${AXOLOTL_STAGED}", w "$INSTDIR\${AXOLOTL_MAIN_EXE}", i 9) i .s'
+        Pop $AxolotlExitCode
+        ${If} $AxolotlExitCode <> 0
           ${Break}
         ${EndIf}
-        IntOp $MillidaAttempt $MillidaAttempt + 1
-        ${If} $MillidaAttempt >= 10
+        IntOp $AxolotlAttempt $AxolotlAttempt + 1
+        ${If} $AxolotlAttempt >= 10
           ${Break}
         ${EndIf}
         Sleep 500
@@ -225,34 +225,34 @@ Var MillidaWv2Entry
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
-  !insertmacro MillidaStageMainExe
-  !insertmacro MillidaFreeInstallDir
-  !insertmacro MillidaPlaceMainExe
-  !insertmacro MillidaEnsureWebView2
+  !insertmacro AxolotlStageMainExe
+  !insertmacro AxolotlFreeInstallDir
+  !insertmacro AxolotlPlaceMainExe
+  !insertmacro AxolotlEnsureWebView2
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  Delete /REBOOTOK "$INSTDIR\*${MILLIDA_ASIDE}*"
-  Delete "$INSTDIR\${MILLIDA_MAIN_EXE}${MILLIDA_STAGED}"
+  Delete /REBOOTOK "$INSTDIR\*${AXOLOTL_ASIDE}*"
+  Delete "$INSTDIR\${AXOLOTL_MAIN_EXE}${AXOLOTL_STAGED}"
 !macroend
 
 ; The game folder the player picked lives in game-root.txt inside the app data,
 ; read before the uninstall removes anything.
-!macro MillidaReadGameRoot
+!macro AxolotlReadGameRoot
   SetShellVarContext current
-  StrCpy $MillidaGameRoot ""
+  StrCpy $AxolotlGameRoot ""
   ClearErrors
-  FileOpen $MillidaProbe "$APPDATA\net.millida.launcher\game-root.txt" r
+  FileOpen $AxolotlProbe "$APPDATA\com.bucketstar.axolotllauncher\game-root.txt" r
   ${IfNot} ${Errors}
-    FileRead $MillidaProbe $MillidaGameRoot
-    FileClose $MillidaProbe
+    FileRead $AxolotlProbe $AxolotlGameRoot
+    FileClose $AxolotlProbe
   ${EndIf}
   ; Trim the line break.
   ${Do}
-    StrCpy $MillidaName $MillidaGameRoot 1 -1
-    ${If} $MillidaName == "$\r"
-    ${OrIf} $MillidaName == "$\n"
-      StrCpy $MillidaGameRoot $MillidaGameRoot -1
+    StrCpy $AxolotlName $AxolotlGameRoot 1 -1
+    ${If} $AxolotlName == "$\r"
+    ${OrIf} $AxolotlName == "$\n"
+      StrCpy $AxolotlGameRoot $AxolotlGameRoot -1
     ${Else}
       ${Break}
     ${EndIf}
@@ -262,48 +262,48 @@ Var MillidaWv2Entry
 ; Graphics card choices the launcher wrote for its own java (engine/game/gpu.rs) are
 ; values named by the java path under UserGpuPreferences: remove the ones under
 ; _prefix only. Deleting shifts the index, so it only moves on a kept value.
-!macro MillidaDropGpuPrefs _prefix
-  StrCpy $MillidaPrefix "${_prefix}"
-  StrLen $MillidaLen $MillidaPrefix
-  ${If} $MillidaLen > 3
-    StrCpy $MillidaIndex 0
+!macro AxolotlDropGpuPrefs _prefix
+  StrCpy $AxolotlPrefix "${_prefix}"
+  StrLen $AxolotlLen $AxolotlPrefix
+  ${If} $AxolotlLen > 3
+    StrCpy $AxolotlIndex 0
     ${Do}
       ClearErrors
-      EnumRegValue $MillidaName HKCU "Software\Microsoft\DirectX\UserGpuPreferences" $MillidaIndex
+      EnumRegValue $AxolotlName HKCU "Software\Microsoft\DirectX\UserGpuPreferences" $AxolotlIndex
       ${If} ${Errors}
-      ${OrIf} $MillidaName == ""
+      ${OrIf} $AxolotlName == ""
         ${Break}
       ${EndIf}
-      StrCpy $MillidaProbe $MillidaName $MillidaLen
-      ${If} $MillidaProbe == $MillidaPrefix
-        DeleteRegValue HKCU "Software\Microsoft\DirectX\UserGpuPreferences" $MillidaName
+      StrCpy $AxolotlProbe $AxolotlName $AxolotlLen
+      ${If} $AxolotlProbe == $AxolotlPrefix
+        DeleteRegValue HKCU "Software\Microsoft\DirectX\UserGpuPreferences" $AxolotlName
       ${Else}
-        IntOp $MillidaIndex $MillidaIndex + 1
+        IntOp $AxolotlIndex $AxolotlIndex + 1
       ${EndIf}
     ${Loop}
   ${EndIf}
 !macroend
 
 ; Empties _dir except the entries named _keep1/_keep2/_keep3 («-» keeps nothing more).
-!macro MillidaWipeDirExcept _dir _keep1 _keep2 _keep3
+!macro AxolotlWipeDirExcept _dir _keep1 _keep2 _keep3
   ClearErrors
-  FindFirst $MillidaFind $MillidaEntry "${_dir}\*"
+  FindFirst $AxolotlFind $AxolotlEntry "${_dir}\*"
   ${DoUntil} ${Errors}
-    ${If} $MillidaEntry != "."
-    ${AndIf} $MillidaEntry != ".."
-    ${AndIf} $MillidaEntry != "${_keep1}"
-    ${AndIf} $MillidaEntry != "${_keep2}"
-    ${AndIf} $MillidaEntry != "${_keep3}"
-      ${If} ${FileExists} "${_dir}\$MillidaEntry\*"
-        RmDir /r "${_dir}\$MillidaEntry"
+    ${If} $AxolotlEntry != "."
+    ${AndIf} $AxolotlEntry != ".."
+    ${AndIf} $AxolotlEntry != "${_keep1}"
+    ${AndIf} $AxolotlEntry != "${_keep2}"
+    ${AndIf} $AxolotlEntry != "${_keep3}"
+      ${If} ${FileExists} "${_dir}\$AxolotlEntry\*"
+        RmDir /r "${_dir}\$AxolotlEntry"
       ${Else}
-        Delete "${_dir}\$MillidaEntry"
+        Delete "${_dir}\$AxolotlEntry"
       ${EndIf}
     ${EndIf}
     ClearErrors
-    FindNext $MillidaFind $MillidaEntry
+    FindNext $AxolotlFind $AxolotlEntry
   ${Loop}
-  FindClose $MillidaFind
+  FindClose $AxolotlFind
 !macroend
 
 ; The «delete app data» box stands for accounts, settings and caches, but Tauri's own
@@ -312,79 +312,73 @@ Var MillidaWv2Entry
 ; box is taken over before Tauri acts on it and the same folders are emptied here,
 ; keeping the builds (minecraft\profiles), their list and the pointer to a game
 ; folder picked by hand. The launcher adopts kept build folders on the next start.
-!macro MillidaWipeKeepingBuilds _roaming _local
+!macro AxolotlWipeKeepingBuilds _roaming _local
   RmDir /r "${_local}"
-  !insertmacro MillidaWipeDirExcept "${_roaming}" "minecraft" "profiles.json" "game-root.txt"
-  !insertmacro MillidaWipeDirExcept "${_roaming}\minecraft" "profiles" "-" "-"
+  !insertmacro AxolotlWipeDirExcept "${_roaming}" "minecraft" "profiles.json" "game-root.txt"
+  !insertmacro AxolotlWipeDirExcept "${_roaming}\minecraft" "profiles" "-" "-"
   RmDir "${_roaming}\minecraft"
   RmDir "${_roaming}"
 !macroend
 
 ; What the uninstaller always removes, «delete app data» box or not: the WebView2
-; caches (never the page's own storage), the autostart entries, the millida:// link
+; caches (never the page's own storage), the autostart entries, the axolotl:// link
 ; if it still points here and the GPU choices for our java. Accounts and settings
 ; stay unless the player ticks the box; builds and worlds stay always. The page keeps the
 ; account list, the statistics opt-out and its other settings in WebView2's Local
 ; Storage and IndexedDB, so those folders are left alone here. A game folder picked
 ; by hand is never removed — it may be shared with another launcher. Updates
 ; (/UPDATE) keep everything.
-!macro MillidaCleanTraces
+!macro AxolotlCleanTraces
   ${If} $UpdateMode <> 1
     SetShellVarContext current
-    RmDir /r "$LOCALAPPDATA\net.millida.launcher\EBWebView\Default\Cache"
-    RmDir /r "$LOCALAPPDATA\net.millida.launcher\EBWebView\Default\Code Cache"
-    RmDir /r "$LOCALAPPDATA\net.millida.launcher\EBWebView\Default\GPUCache"
-    RmDir /r "$LOCALAPPDATA\net.millida.launcher\EBWebView\Default\DawnGraphiteCache"
-    RmDir /r "$LOCALAPPDATA\net.millida.launcher\EBWebView\Default\DawnWebGPUCache"
-    RmDir /r "$LOCALAPPDATA\net.millida.launcher\EBWebView\Default\Service Worker\CacheStorage"
-    RmDir /r "$LOCALAPPDATA\net.millida.launcher\EBWebView\GrShaderCache"
-    RmDir /r "$LOCALAPPDATA\net.millida.launcher\EBWebView\GraphiteDawnCache"
-    RmDir /r "$LOCALAPPDATA\net.millida.launcher\EBWebView\ShaderCache"
-    RmDir /r "$APPDATA\net.millida.launcher\tmp"
+    RmDir /r "$LOCALAPPDATA\com.bucketstar.axolotllauncher\EBWebView\Default\Cache"
+    RmDir /r "$LOCALAPPDATA\com.bucketstar.axolotllauncher\EBWebView\Default\Code Cache"
+    RmDir /r "$LOCALAPPDATA\com.bucketstar.axolotllauncher\EBWebView\Default\GPUCache"
+    RmDir /r "$LOCALAPPDATA\com.bucketstar.axolotllauncher\EBWebView\Default\DawnGraphiteCache"
+    RmDir /r "$LOCALAPPDATA\com.bucketstar.axolotllauncher\EBWebView\Default\DawnWebGPUCache"
+    RmDir /r "$LOCALAPPDATA\com.bucketstar.axolotllauncher\EBWebView\Default\Service Worker\CacheStorage"
+    RmDir /r "$LOCALAPPDATA\com.bucketstar.axolotllauncher\EBWebView\GrShaderCache"
+    RmDir /r "$LOCALAPPDATA\com.bucketstar.axolotllauncher\EBWebView\GraphiteDawnCache"
+    RmDir /r "$LOCALAPPDATA\com.bucketstar.axolotllauncher\EBWebView\ShaderCache"
+    RmDir /r "$APPDATA\com.bucketstar.axolotllauncher\tmp"
     ; The notification id the launcher registers for toasts when there is no Start menu shortcut.
-    DeleteRegKey HKCU "Software\Classes\AppUserModelId\net.millida.launcher"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "Millida Launcher"
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "Millida Launcher"
-    ReadRegStr $MillidaName HKCU "Software\Classes\millida\shell\open\command" ""
-    StrCpy $MillidaPrefix "$\"$INSTDIR\${MILLIDA_MAIN_EXE}$\""
-    StrLen $MillidaLen $MillidaPrefix
-    StrCpy $MillidaProbe $MillidaName $MillidaLen
-    ${If} $MillidaProbe == $MillidaPrefix
-      DeleteRegKey HKCU "Software\Classes\millida"
+    DeleteRegKey HKCU "Software\Classes\AppUserModelId\com.bucketstar.axolotllauncher"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "AxolotlLauncher"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "AxolotlLauncher"
+    ReadRegStr $AxolotlName HKCU "Software\Classes\axolotl\shell\open\command" ""
+    StrCpy $AxolotlPrefix "$\"$INSTDIR\${AXOLOTL_MAIN_EXE}$\""
+    StrLen $AxolotlLen $AxolotlPrefix
+    StrCpy $AxolotlProbe $AxolotlName $AxolotlLen
+    ${If} $AxolotlProbe == $AxolotlPrefix
+      DeleteRegKey HKCU "Software\Classes\axolotl"
     ${EndIf}
-    !insertmacro MillidaDropGpuPrefs "$APPDATA\net.millida.launcher\"
-    ${If} $MillidaGameRoot != ""
+    !insertmacro AxolotlDropGpuPrefs "$APPDATA\com.bucketstar.axolotllauncher\"
+    ${If} $AxolotlGameRoot != ""
       ; Only the launcher's own java folder: a shared root such as D:\Games\ holds
       ; other launchers' java too, and their graphics choices are not ours to drop.
-      !insertmacro MillidaDropGpuPrefs "$MillidaGameRoot\runtime\"
+      !insertmacro AxolotlDropGpuPrefs "$AxolotlGameRoot\runtime\"
     ${EndIf}
   ${EndIf}
 !macroend
 
-; The report runs after the running launcher is closed: a heartbeat sent later
-; would mark the install alive again on the server. The timeout keeps a hung
-; network from holding the uninstall.
 !macro NSIS_HOOK_PREUNINSTALL
-  StrCpy $MillidaWipe 0
+  StrCpy $AxolotlWipe 0
   ${If} $DeleteAppDataCheckboxState = 1
   ${AndIf} $UpdateMode <> 1
     StrCpy $DeleteAppDataCheckboxState 0
-    StrCpy $MillidaWipe 1
+    StrCpy $AxolotlWipe 1
   ${EndIf}
-  !insertmacro MillidaReadGameRoot
-  !insertmacro MillidaFreeInstallDir
-  ${If} ${FileExists} "$INSTDIR\${MILLIDA_MAIN_EXE}"
-    nsExec::Exec /TIMEOUT=10000 '"$INSTDIR\${MILLIDA_MAIN_EXE}" --report-uninstall'
-    Pop $MillidaExitCode
-  ${EndIf}
+  !insertmacro AxolotlReadGameRoot
+  !insertmacro AxolotlFreeInstallDir
+
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
-  Delete /REBOOTOK "$INSTDIR\*${MILLIDA_ASIDE}*"
-  Delete "$INSTDIR\${MILLIDA_MAIN_EXE}${MILLIDA_STAGED}"
-  !insertmacro MillidaCleanTraces
-  ${If} $MillidaWipe = 1
+  Delete /REBOOTOK "$INSTDIR\*${AXOLOTL_ASIDE}*"
+  Delete "$INSTDIR\${AXOLOTL_MAIN_EXE}${AXOLOTL_STAGED}"
+  !insertmacro AxolotlCleanTraces
+  ${If} $AxolotlWipe = 1
     SetShellVarContext current
-    !insertmacro MillidaWipeKeepingBuilds "$APPDATA\net.millida.launcher" "$LOCALAPPDATA\net.millida.launcher"
+    !insertmacro AxolotlWipeKeepingBuilds "$APPDATA\com.bucketstar.axolotllauncher" "$LOCALAPPDATA\com.bucketstar.axolotllauncher"
   ${EndIf}
 !macroend
