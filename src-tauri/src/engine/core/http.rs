@@ -1,5 +1,5 @@
 // Shared network code: HTTP client, file downloads with checksum checks, resume, retries.
-// Every request has the User-Agent "MillidaLauncher/version". No tokens, nickname or hardware are added here. They get into headers only where the calling modules put them.
+// Every request has the User-Agent "AxolotlLauncher/version". No tokens, nickname or hardware are added here. They get into headers only where the calling modules put them.
 use futures::StreamExt;
 use serde_json::Value;
 use std::io::Write;
@@ -15,7 +15,7 @@ use super::jobs::{count_downloaded, Halt, CANCELLED};
 pub(crate) const PAUSED: &str = "Загрузка на паузе";
 
 // The only header we send to every server ourselves: launcher version and site.
-const UA: &str = concat!("MillidaLauncher/", env!("MILLIDA_VERSION"), " (+https://millida.net)");
+const UA: &str = concat!("AxolotlLauncher/", env!("MILLIDA_VERSION"), " (+https://github.com/bucketstarrrYT/Axolotllauncher)");
 const JSON_TIMEOUT: Duration = Duration::from_secs(30);
 const TRIES: u32 = 3;
 
