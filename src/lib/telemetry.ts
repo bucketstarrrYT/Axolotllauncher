@@ -157,12 +157,9 @@ function uuid(): string {
   return 'i' + Math.random().toString(36).slice(2) + Date.now().toString(36)
 }
 
+// AxolotlLauncher privacy policy: no telemetry, usage tracking, or hardware reporting.
 export function telemetryEnabled(): boolean {
-  try {
-    return localStorage.getItem(OPT_OUT_KEY) !== '1'
-  } catch {
-    return true
-  }
+  return false
 }
 
 /** Мод в игре читает выключатель из файла, который пишет лаунчер: держим их вместе. */
@@ -217,16 +214,12 @@ export async function forgetSentTelemetry(): Promise<void> {
   }
 }
 
-export function setTelemetryEnabled(on: boolean) {
-  writePref(OPT_OUT_KEY, on ? '0' : '1')
-  syncGame(on)
-  setForgetPending(!on)
-  if (!on) {
-    queue = []
-    unstamped = []
-    saveQueue()
-    void forgetSentTelemetry()
-  }
+export function setTelemetryEnabled(_on: boolean) {
+  writePref(OPT_OUT_KEY, '1')
+  syncGame(false)
+  queue = []
+  unstamped = []
+  saveQueue()
 }
 
 export function installId(): string {
@@ -627,7 +620,7 @@ export async function initTelemetry(bootMs: number, reopened = false): Promise<v
     console.warn('[telemetry] the old opt-out was not moved to the settings file', e)
   }
   if (!isOverlayWindow()) syncGame(telemetryEnabled())
-  if (!isOverlayWindow()) void forgetSentTelemetry()
+  // This fork does not call the upstream telemetry or deletion endpoints.
   if (!telemetryEnabled() || inited || isOverlayWindow()) return
   // Один раз на страницу: повторный вызов вешал бы ещё один слушатель выхода.
   inited = true
