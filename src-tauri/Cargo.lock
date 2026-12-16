@@ -2751,8 +2751,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "millida-launcher"
-version = "2.0.0"
+name = "axolotl-launcher"
+version = "0.1.0"
 dependencies = [
  "aes-gcm",
  "base64 0.22.1",
