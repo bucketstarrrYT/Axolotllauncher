@@ -180,7 +180,8 @@ function afterQuiet(run: () => void) {
   setTimeout(attempt, QUIET_FIRST_MS)
 }
 
-const updatesAllowed = () => hasTauri() && !import.meta.env.DEV
+// Upstream signing keys and release manifests are not trusted by AxolotlLauncher.
+const updatesAllowed = () => false
 
 /// Flatpak updates itself and mounts /app read-only, so the fallback channel cannot install there.
 let managedOutside: boolean | null = null
