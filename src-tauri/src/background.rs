@@ -753,12 +753,8 @@ fn spread() -> f64 {
 }
 
 async fn send_beat() -> Result<(), String> {
-    let Some((path, body)) = lock(&BEAT).clone() else { return Ok(()) };
-    let body = beat_body(body);
-    if path == PRESENCE_BEAT_PATH && crate::realtime_core::beat(crate::realtime_core::PRESENCE_METHOD, &body).await != crate::realtime_core::Outcome::Http {
-        return Ok(());
-    }
-    crate::engine::millida_api_auth_in(path, "POST".into(), Some(body), None, None, None).await.map(drop)
+    // AxolotlLauncher never sends upstream friend/server presence heartbeats.
+    Ok(())
 }
 
 /// A launcher in the tray is online and idle: what the game was doing does not outlive the game.
