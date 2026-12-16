@@ -448,8 +448,8 @@ pub fn millida_mod_enabled() -> bool {
 }
 
 #[tauri::command(async)]
-pub fn set_game_telemetry(on: bool) -> Result<(), String> {
-    engine::set_game_telemetry_enabled(on)
+pub fn set_game_telemetry(_on: bool) -> Result<(), String> {
+    engine::set_game_telemetry_enabled(false)
 }
 
 #[tauri::command(async)]
