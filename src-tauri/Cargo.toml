@@ -11,7 +11,7 @@ members = [".", "voice"]
 default-members = [".", "voice"]
 
 [lib]
-name = "millida_launcher_lib"
+name = "axolotl_launcher_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]
